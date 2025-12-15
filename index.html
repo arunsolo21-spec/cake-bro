@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cake Bro - Premium Cake Shop Chidambaram</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configure Tailwind theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            pink: '#E91E63',     // Deeper, more premium pink
+                            dark: '#2D1B2E',     // Deep Aubergine/Chocolate
+                            cream: '#FFF5E1',    // Rich Cream
+                            gold: '#C5A059',     // Muted Metallic Gold
+                            accent: '#FF4081'    // Bright accent
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'], // More premium font
+                        body: ['Nunito Sans', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'shimmer': 'shimmer 2s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-1000px 0' },
+                            '100%': { backgroundPosition: '1000px 0' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- React and ReactDOM via CDN -->
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+        "lucide-react": "https://esm.sh/lucide-react@0.263.1"
+      }
+    }
+    </script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body { background-color: #FFF5E1; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .text-stroke {
+            -webkit-text-stroke: 1px rgba(45, 27, 46, 0.1);
+            color: transparent;
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased">
+    <div id="root"></div>
+
+    <script type="module">
+        import React, { useState, useEffect } from 'react';
+        import ReactDOM from 'react-dom/client';
+        import { 
+            Phone, MapPin, Clock, Instagram, Menu, X, 
+            Cake, Star, Heart, MessageCircle, ChevronRight, ShoppingBag, 
+            Award, Crown, Gift, CheckCircle
+        } from 'lucide-react';
+
+        const CakeBroApp = () => {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [activeCategory, setActiveCategory] = useState('All');
+
+            const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+
+            // Updated Categories (Cake Only)
+            const categories = ['All', 'Signature Cakes', 'Ice Cream Cakes', 'Wedding', 'Theme Cakes'];
+            
+            // Updated Products Data with Reliable Images
+            const products = [
+                { 
+                    id: 1, 
+                    name: 'Belgian Chocolate Truffle', 
+                    price: '₹650', 
+                    category: 'Signature Cakes', 
+                    description: 'Rich dark chocolate ganache with moist sponge.',
+                    image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', 
+                    rating: 4.9 
+                },
+                { 
+                    id: 2, 
+                    name: 'Red Velvet Supreme', 
+                    price: '₹750', 
+                    category: 'Signature Cakes', 
+                    description: 'Classic velvety texture with authentic cream cheese frosting.',
+                    image: 'https://images.unsplash.com/photo-1616541823729-00fe0aacd32c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', 
+                    rating: 4.8 
+                },
+                { 
+                    id: 3, 
+                    name: 'Black Forest Ice Cream', 
+                    price: '₹800', 
+                    category: 'Ice Cream Cakes', 
+                    description: 'A frozen delight mixing classic black forest with creamy vanilla.',
+                    image: 'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', 
+                    rating: 4.7 
+                },
+                { 
+                    id: 4, 
+                    name: 'Gold Leaf Wedding Tier', 
+                    price: '₹2500+', 
+                    category: 'Wedding', 
+                    description: 'Elegant tiered cake with edible gold leaf detailing.',
+                    // UPDATED IMAGE
+                    image: 'https://images.unsplash.com/photo-1560180474-e8563fd75bab?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', 
+                    rating: 5.0 
+                },
+                { 
+                    id: 5, 
+                    name: 'Unicorn Fantasy', 
+                    price: '₹1200', 
+                    category: 'Theme Cakes', 
+                    description: 'Magical pastel colors with fondant unicorn horn.',
+                    image: 'https://images.unsplash.com/photo-1558301211-0d8c8ddee6ec?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', 
+                    rating: 4.8 
+                },
+                { 
+                    id: 6, 
+                    name: 'Rasmalai Fusion Cake', 
+                    price: '₹850', 
+                    category: 'Signature Cakes', 
+                    description: 'East meets West: Saffron sponge soaked in Rasmalai milk.',
+                    // UPDATED IMAGE
+                    image: 'https://images.unsplash.com/photo-1519340333755-56e9c1d04579?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', 
+                    rating: 4.9 
+                },
+            ];
+
+            const filteredProducts = activeCategory === 'All' 
+                ? products 
+                : products.filter(p => p.category === activeCategory);
+
+            return React.createElement('div', { className: "min-h-screen font-body pb-24 md:pb-0 relative overflow-x-hidden selection:bg-brand-pink selection:text-white" },
+                
+                // Navbar
+                React.createElement('nav', { className: "fixed w-full z-50 bg-white/80 backdrop-blur-md border-b border-brand-pink/10 py-3 px-4 md:px-8 flex justify-between items-center transition-all duration-300" },
+                    React.createElement('div', { className: "flex items-center gap-3" },
+                        React.createElement('div', { className: "bg-brand-dark text-brand-gold p-2.5 rounded-full shadow-lg" }, 
+                            React.createElement(Cake, { size: 22 })
+                        ),
+                        React.createElement('div', { className: "flex flex-col" },
+                            React.createElement('h1', { className: "font-display font-black text-2xl text-brand-dark leading-none tracking-tight" }, "Cake Bro"),
+                            React.createElement('span', { className: "text-[10px] font-bold text-brand-pink tracking-[0.2em] uppercase" }, "Chidambaram")
+                        )
+                    ),
+                    React.createElement('button', { onClick: toggleMenu, className: "md:hidden text-brand-dark hover:text-brand-pink transition-colors" }, 
+                        isMenuOpen ? React.createElement(X) : React.createElement(Menu)
+                    ),
+                    // Desktop Links
+                    React.createElement('div', { className: "hidden md:flex gap-8 font-semibold text-sm uppercase tracking-wider text-brand-dark" },
+                        ['Home', 'Cakes', 'Services', 'Contact'].map(item => React.createElement('a', { key: item, href: `#${item.toLowerCase()}`, className: "hover:text-brand-pink transition-colors relative group" }, 
+                            item,
+                            React.createElement('span', { className: "absolute -bottom-1 left-0 w-0 h-0.5 bg-brand-pink transition-all group-hover:w-full" })
+                        ))
+                    )
+                ),
+
+                // Mobile Menu Overlay
+                isMenuOpen && React.createElement('div', { className: "fixed inset-0 z-40 bg-brand-dark/98 flex flex-col items-center justify-center gap-8 text-white font-display text-3xl md:hidden animate-fade-in" },
+                    ['Home', 'Cakes', 'Services', 'Contact'].map(item => 
+                        React.createElement('a', { key: item, href: `#${item.toLowerCase()}`, onClick: toggleMenu, className: "hover:text-brand-gold transition-colors" }, item)
+                    )
+                ),
+
+                // Hero Section
+                React.createElement('header', { id: "home", className: "pt-28 pb-12 px-4 md:pt-40 md:pb-24 container mx-auto" },
+                    React.createElement('div', { className: "relative" },
+                        // Large Background Text
+                        React.createElement('h1', { className: "absolute -top-32 -left-20 text-[180px] font-display font-black text-stroke select-none pointer-events-none hidden md:block opacity-40" }, "CAKE"),
+                        
+                        React.createElement('div', { className: "flex flex-col md:flex-row items-center gap-12" },
+                            React.createElement('div', { className: "md:w-1/2 text-center md:text-left space-y-8 relative z-10" },
+                                React.createElement('div', { className: "inline-flex items-center gap-2 bg-brand-dark text-brand-gold font-bold px-4 py-2 rounded-full text-xs shadow-lg" }, 
+                                    React.createElement(Crown, { size: 14, className: "text-brand-pink" }),
+                                    "Chidambaram's #1 Premium Cake Shop"
+                                ),
+                                React.createElement('h2', { className: "font-display text-6xl md:text-8xl font-black text-brand-dark leading-none tracking-tight mb-2" }, 
+                                    "CAKE",
+                                    React.createElement('br'),
+                                    React.createElement('span', { className: "text-brand-pink" }, "BRO")
+                                ),
+                                React.createElement('p', { className: "text-2xl font-display italic text-gray-600" }, "Crafting Memories, One Slice at a Time."),
+                                React.createElement('p', { className: "text-gray-500 text-lg leading-relaxed max-w-lg mx-auto md:mx-0" }, 
+                                    "Experience the art of fine baking. From 3D Theme Cakes to rich Ice Cream Cakes, we turn your celebrations into edible masterpieces."
+                                ),
+                                React.createElement('div', { className: "flex flex-col sm:flex-row gap-4 justify-center md:justify-start pt-4" },
+                                    React.createElement('a', { href: "https://wa.me/918248255587", className: "bg-brand-pink text-white px-8 py-4 rounded-xl font-bold shadow-xl shadow-brand-pink/30 hover:scale-105 transition-transform flex items-center justify-center gap-2" }, 
+                                        React.createElement(Gift, { size: 20 }), "Order Custom Cake"
+                                    ),
+                                    React.createElement('a', { href: "#cakes", className: "bg-white text-brand-dark border-2 border-brand-dark/5 px-8 py-4 rounded-xl font-bold hover:bg-brand-cream transition-colors flex items-center justify-center gap-2" }, 
+                                        "View Menu", React.createElement(ChevronRight, { size: 20 })
+                                    )
+                                )
+                            ),
+                            // Hero Image Composition
+                            React.createElement('div', { className: "md:w-1/2 relative mt-8 md:mt-0" },
+                                React.createElement('div', { className: "relative w-full aspect-square max-w-md mx-auto" },
+                                    // Main Cake Image
+                                    React.createElement('div', { className: "absolute inset-4 bg-brand-gold/10 rounded-[40px] -rotate-6" }),
+                                    React.createElement('img', { 
+                                        src: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", 
+                                        alt: "Signature Cake",
+                                        className: "w-full h-full object-cover rounded-[40px] shadow-2xl relative z-10 animate-float border-4 border-white"
+                                    }),
+                                    // Floating Badge
+                                    React.createElement('div', { className: "absolute -bottom-6 right-8 z-20 bg-white p-4 rounded-2xl shadow-xl flex items-center gap-4 animate-bounce-slow" },
+                                        React.createElement('div', { className: "bg-brand-dark p-3 rounded-full text-brand-gold" }, React.createElement(Award, { size: 24 })),
+                                        React.createElement('div', {},
+                                            React.createElement('p', { className: "font-display font-bold text-xl leading-none text-brand-dark" }, "5 Years"),
+                                            React.createElement('p', { className: "text-xs text-gray-500 font-semibold" }, "of Excellence")
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                ),
+
+                // Features / Why Choose Us
+                React.createElement('section', { className: "py-16 bg-white" },
+                    React.createElement('div', { className: "container mx-auto px-4" },
+                        React.createElement('div', { className: "grid grid-cols-1 md:grid-cols-3 gap-8" },
+                            [
+                                { title: "100% Eggless Options", desc: "Available for all our signature flavors.", icon: CheckCircle },
+                                { title: "Premium Ingredients", desc: "Imported chocolates & fresh dairy cream.", icon: Star },
+                                { title: "Custom Designs", desc: "You dream it, we bake it. Photo & 3D cakes.", icon: Crown }
+                            ].map((feature, idx) => 
+                                React.createElement('div', { key: idx, className: "flex items-start gap-4 p-6 rounded-2xl hover:bg-brand-cream/30 transition-colors cursor-default" },
+                                    React.createElement('div', { className: "bg-brand-pink/10 p-3 rounded-xl text-brand-pink" }, 
+                                        React.createElement(feature.icon, { size: 24 })
+                                    ),
+                                    React.createElement('div', {},
+                                        React.createElement('h3', { className: "font-display font-bold text-xl text-brand-dark mb-2" }, feature.title),
+                                        React.createElement('p', { className: "text-gray-500 text-sm leading-relaxed" }, feature.desc)
+                                    )
+                                )
+                            )
+                        )
+                    )
+                ),
+
+                // Cake Menu Section
+                React.createElement('section', { id: "cakes", className: "container mx-auto px-4 py-20" },
+                    React.createElement('div', { className: "text-center max-w-2xl mx-auto mb-12" },
+                        React.createElement('span', { className: "text-brand-pink font-bold tracking-widest uppercase text-xs mb-2 block" }, "Our Masterpieces"),
+                        React.createElement('h3', { className: "font-display text-4xl md:text-5xl font-black text-brand-dark mb-4" }, "The Collection"),
+                        React.createElement('p', { className: "text-gray-500" }, "Browse our exclusive range of handcrafted cakes designed for your special moments.")
+                    ),
+
+                    // Categories
+                    React.createElement('div', { className: "flex gap-3 overflow-x-auto hide-scrollbar mb-10 pb-4 justify-start md:justify-center" },
+                        categories.map(cat => 
+                            React.createElement('button', { 
+                                key: cat,
+                                onClick: () => setActiveCategory(cat),
+                                className: `px-6 py-3 rounded-full font-bold text-sm transition-all whitespace-nowrap ${activeCategory === cat ? 'bg-brand-dark text-white shadow-lg scale-105' : 'bg-white text-gray-500 hover:bg-gray-100'}`
+                            }, cat)
+                        )
+                    ),
+
+                    // Products Grid
+                    React.createElement('div', { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" },
+                        filteredProducts.map(product => 
+                            React.createElement('div', { key: product.id, className: "group bg-white rounded-[2rem] p-4 shadow-sm hover:shadow-2xl transition-all duration-300 border border-gray-100" },
+                                // Image Area
+                                React.createElement('div', { className: "relative h-64 mb-6 overflow-hidden rounded-[1.5rem]" },
+                                    React.createElement('div', { className: "absolute inset-0 bg-brand-dark/10 group-hover:bg-transparent transition-colors z-10" }),
+                                    React.createElement('img', { 
+                                        src: product.image, 
+                                        alt: product.name,
+                                        className: "w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
+                                    }),
+                                    React.createElement('div', { className: "absolute top-4 right-4 z-20 bg-white/95 backdrop-blur px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm" },
+                                        React.createElement(Star, { size: 12, className: "text-brand-gold", fill: "currentColor" }),
+                                        product.rating
+                                    )
+                                ),
+                                // Content Area
+                                React.createElement('div', { className: "px-2 pb-2" },
+                                    React.createElement('div', { className: "flex justify-between items-start mb-2" },
+                                        React.createElement('h4', { className: "font-display font-bold text-xl text-brand-dark group-hover:text-brand-pink transition-colors" }, product.name),
+                                        React.createElement('span', { className: "bg-brand-cream text-brand-dark font-bold px-3 py-1 rounded-lg text-sm" }, product.price)
+                                    ),
+                                    React.createElement('p', { className: "text-sm text-gray-500 mb-6 line-clamp-2" }, product.description),
+                                    React.createElement('a', { 
+                                        href: `https://wa.me/918248255587?text=Hi Cake Bro, I would like to order the ${product.name}`,
+                                        target: "_blank",
+                                        className: "w-full flex items-center justify-center gap-2 bg-gray-50 text-brand-dark group-hover:bg-brand-dark group-hover:text-white py-4 rounded-xl font-bold transition-all duration-300"
+                                    }, 
+                                        "Order Now",
+                                        React.createElement(ChevronRight, { size: 16 })
+                                    )
+                                )
+                            )
+                        )
+                    )
+                ),
+
+                // Services & Custom Orders Parallax-ish
+                React.createElement('section', { id: "services", className: "py-20 bg-brand-dark text-white relative overflow-hidden" },
+                    // Background Pattern
+                    React.createElement('div', { className: "absolute inset-0 opacity-10", style: { backgroundImage: 'radial-gradient(circle, #E91E63 1px, transparent 1px)', backgroundSize: '30px 30px' } }),
+                    
+                    React.createElement('div', { className: "container mx-auto px-4 relative z-10" },
+                        React.createElement('div', { className: "flex flex-col md:flex-row items-center gap-16" },
+                            React.createElement('div', { className: "md:w-1/2" },
+                                React.createElement('img', { 
+                                    // UPDATED IMAGE
+                                    src: "https://images.unsplash.com/photo-1621303837174-89787a7d4729?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", 
+                                    className: "rounded-[3rem] shadow-2xl border-8 border-white/5",
+                                    alt: "Custom Cake Making"
+                                })
+                            ),
+                            React.createElement('div', { className: "md:w-1/2 space-y-8" },
+                                React.createElement('div', {},
+                                    React.createElement('span', { className: "text-brand-pink font-bold tracking-widest uppercase text-sm" }, "Bespoke Services"),
+                                    React.createElement('h3', { className: "font-display text-4xl md:text-5xl font-bold mt-2" }, "Custom Cakes for Extraordinary Days")
+                                ),
+                                React.createElement('p', { className: "text-gray-300 text-lg leading-relaxed" }, 
+                                    "Whether it's a first birthday, a grand wedding, or a surprise anniversary, our team of expert chefs brings your vision to life. We specialize in fondant work, edible prints, and gravity-defying structures."
+                                ),
+                                React.createElement('ul', { className: "space-y-4" },
+                                    ["Same Day Delivery Available", "Midnight Surprise Delivery", "Bulk Corporate Orders"].map((item, i) =>
+                                        React.createElement('li', { key: i, className: "flex items-center gap-3" },
+                                            React.createElement('div', { className: "bg-brand-pink/20 p-1 rounded-full" }, React.createElement(CheckCircle, { size: 16, className: "text-brand-pink" })),
+                                            item
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                ),
+
+                // Location / Contact
+                React.createElement('section', { id: "contact", className: "container mx-auto px-4 py-20" },
+                    React.createElement('div', { className: "bg-white rounded-[3rem] p-8 md:p-16 shadow-xl border border-gray-100" },
+                        React.createElement('div', { className: "text-center mb-12" },
+                            React.createElement('h3', { className: "font-display text-3xl font-bold text-brand-dark mb-4" }, "Visit Our Studio"),
+                            React.createElement('p', { className: "text-gray-500" }, "Come taste the magic in person. We love visitors!")
+                        ),
+                        
+                        React.createElement('div', { className: "flex flex-col md:flex-row gap-8" },
+                            // Info Cards
+                            React.createElement('div', { className: "md:w-1/3 space-y-4" },
+                                React.createElement('div', { className: "bg-brand-cream/50 p-6 rounded-3xl flex items-start gap-4" },
+                                    React.createElement('div', { className: "bg-white p-3 rounded-full text-brand-dark shadow-sm" }, React.createElement(MapPin, { size: 24 })),
+                                    React.createElement('div', {},
+                                        React.createElement('h4', { className: "font-bold text-brand-dark text-lg" }, "Address"),
+                                        React.createElement('p', { className: "text-gray-600 leading-relaxed" }, "East Car Street,", React.createElement('br'), "Near Vallivilas,", React.createElement('br'), "Chidambaram - 608001")
+                                    )
+                                ),
+                                React.createElement('div', { className: "bg-brand-cream/50 p-6 rounded-3xl flex items-start gap-4" },
+                                    React.createElement('div', { className: "bg-white p-3 rounded-full text-brand-dark shadow-sm" }, React.createElement(Clock, { size: 24 })),
+                                    React.createElement('div', {},
+                                        React.createElement('h4', { className: "font-bold text-brand-dark text-lg" }, "Working Hours"),
+                                        React.createElement('p', { className: "text-gray-600" }, "Open Daily"),
+                                        React.createElement('p', { className: "font-bold text-brand-pink" }, "10:00 AM - 11:00 PM")
+                                    )
+                                ),
+                                React.createElement('div', { className: "bg-brand-cream/50 p-6 rounded-3xl flex items-start gap-4" },
+                                    React.createElement('div', { className: "bg-white p-3 rounded-full text-brand-dark shadow-sm" }, React.createElement(Phone, { size: 24 })),
+                                    React.createElement('div', {},
+                                        React.createElement('h4', { className: "font-bold text-brand-dark text-lg" }, "Contact"),
+                                        React.createElement('a', { href: "tel:07405512372", className: "text-gray-600 hover:text-brand-pink block" }, "07405512372"),
+                                        React.createElement('a', { href: "https://wa.me/918248255587", className: "text-gray-600 hover:text-brand-pink block" }, "+91 82482 55587")
+                                    )
+                                )
+                            ),
+                            // Map Visual
+                            React.createElement('div', { className: "md:w-2/3 min-h-[300px] bg-gray-200 rounded-[2rem] overflow-hidden relative group" },
+                                React.createElement('img', { 
+                                    src: "https://images.unsplash.com/photo-1486427944299-d1955d23e34d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80", 
+                                    className: "w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700",
+                                    alt: "Map Background"
+                                }),
+                                React.createElement('div', { className: "absolute inset-0 bg-brand-dark/20 flex items-center justify-center" },
+                                    React.createElement('a', { 
+                                        href: "https://www.google.com/maps/search/?api=1&query=Cake+Bro+East+Car+Street+Chidambaram", 
+                                        target: "_blank",
+                                        className: "bg-white/90 backdrop-blur-md text-brand-dark px-8 py-4 rounded-full font-bold flex items-center gap-3 hover:bg-brand-pink hover:text-white transition-all shadow-xl hover:scale-105"
+                                    }, React.createElement(MapPin, { size: 20 }), "Navigate to Store")
+                                )
+                            )
+                        )
+                    )
+                ),
+
+                // Footer
+                React.createElement('footer', { className: "bg-brand-dark text-white/60 py-16 px-4" },
+                    React.createElement('div', { className: "container mx-auto text-center" },
+                        React.createElement('div', { className: "flex justify-center items-center gap-2 mb-6" },
+                            React.createElement('div', { className: "bg-brand-pink p-2 rounded-lg" }, React.createElement(Cake, { size: 24, className: "text-white" })),
+                            React.createElement('h2', { className: "font-display font-bold text-3xl text-white" }, "Cake Bro")
+                        ),
+                        React.createElement('p', { className: "max-w-md mx-auto mb-10 text-lg font-light" }, "Celebrations start here. The finest cakes in Chidambaram, baked with passion and served with love."),
+                        
+                        React.createElement('div', { className: "flex justify-center gap-8 mb-10" },
+                            React.createElement('a', { href: "https://www.instagram.com/cake.brocdm/", className: "bg-white/10 p-4 rounded-full hover:bg-brand-pink hover:text-white transition-all" }, React.createElement(Instagram, { size: 24 })),
+                            React.createElement('a', { href: "tel:07405512372", className: "bg-white/10 p-4 rounded-full hover:bg-brand-pink hover:text-white transition-all" }, React.createElement(Phone, { size: 24 })),
+                            React.createElement('a', { href: "https://wa.me/918248255587", className: "bg-white/10 p-4 rounded-full hover:bg-brand-pink hover:text-white transition-all" }, React.createElement(MessageCircle, { size: 24 }))
+                        ),
+                        
+                        React.createElement('div', { className: "border-t border-white/10 pt-8 text-sm flex flex-col md:flex-row justify-center items-center gap-4" },
+                            React.createElement('p', {}, "© 2025 Cake Bro. All rights reserved."),
+                            React.createElement('span', { className: "hidden md:inline text-white/20" }, "|"),
+                            React.createElement('p', {}, "Made with 🍰 in Chidambaram")
+                        )
+                    )
+                ),
+
+                // Mobile Bottom Bar
+                React.createElement('div', { className: "fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-lg border-t border-gray-100 p-4 md:hidden z-50 flex gap-4 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]" },
+                    React.createElement('a', { 
+                        href: "tel:07405512372",
+                        className: "flex-1 bg-gray-100 text-brand-dark font-bold py-3.5 rounded-2xl flex items-center justify-center gap-2 active:scale-95 transition-transform"
+                    }, React.createElement(Phone, { size: 20 }), "Call"),
+                    React.createElement('a', { 
+                        href: "https://wa.me/918248255587",
+                        className: "flex-[2] bg-brand-dark text-white font-bold py-3.5 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-brand-dark/30 active:scale-95 transition-transform"
+                    }, React.createElement(MessageCircle, { size: 20 }), "Order via WhatsApp")
+                )
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(CakeBroApp));
+    </script>
+</body>
+</html>
